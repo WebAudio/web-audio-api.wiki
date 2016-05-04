@@ -5,7 +5,7 @@ This is a work-in-progress proposal of `AudioWorklet`. The original issues are:
 * Messaging: https://github.com/WebAudio/web-audio-api/issues/779
 
 
-## IDL: AudioWorklet
+# IDL: AudioWorklet
 
 ```webidl
 partial interface Window {
@@ -17,13 +17,21 @@ interface AudioWorklet {
 };
 ```
 
-## IDL: AudioWorkletNode
+### Examples
+
+```js
+window.audioWorklet.import('myGainNode.js').then(function () {
+  // Any task depends on myGainNode.js.
+});
+```
+
+# IDL: AudioWorkletNode
 
 `AudioWorkletNode` reprsents the main thread interface associated with a audio worklet processor that runs on the audio thread. The current proposal supports both patterns: `new` constructor and the factory. 
 
 ```webidl
-[Constructor(DOMString name, 
-    AudioContext audioContext, 
+[Constructor(AudioContext audioContext,
+    DOMString name, 
     any options, 
     optional AudioNodeDescriptor audioNodeDescriptor)]
 interface AudioWorkletNode : AudioNode {
@@ -38,7 +46,25 @@ partial interface BaseAudioContext : EventTarget {
 }
 ```
 
-## IDL: AudioNodeDescriptor and AudioParamDescriptor
+### Examples
+
+```js
+function onAudioWorkletReady() {
+  var context = new AudioContext();
+  var osc = new OscillatorNode(context);
+  var fooNode = new AudioWorkletNode(context, 'fooNode');
+  var barNode = new AudioWorkletNode(context, 'barNode');
+
+  osc.connect(fooNode).connect(barNode).connect(context.destination);
+}
+
+Promise.all([
+  window.audioWorklet.import('fooNode.js'),
+  window.audioWorklet.import('barNode.js')
+]).then(onAudioWorkletReady);
+```
+
+# IDL: AudioNodeDescriptor and AudioParamDescriptor
 
 These dictionaries of descriptor are introduced to address the lack of proper constructors for `AudioParam` and `AudioNode`.
 
@@ -59,7 +85,7 @@ dicitonary AudioParamDescriptor {
 }
 ```
 
-## IDL: AudioWorkletGlobalScope and AudioWorkletProcessor
+# IDL: AudioWorkletGlobalScope and AudioWorkletProcessor
 
 A JavaScript file imported via `AudioWorklet.import()` will be evaluated in `AudioWorkletGlobalScope`. Also the definition of `AudioWorkletProcessor` class must be done in this scope. User can extend `AudioWorkletProcessor` to define custom audio processing on the dedicated audio thread.
 
@@ -77,6 +103,58 @@ interface AudioWorkletProcessor {
         Object parameters,
         unsigned long bufferLength);
     void postMessage (any message, optional sequence<Transferable> transfer);
-    attribute EventHandler onmessage;
+    void onmessage ();
 }
+```
+
+### Examples
+
+```js
+// A separate JS file
+registerAudioWorkletProcessor('Foo', class extends AudioWorkletProcessor {
+
+  // Per-class AudioParam definition.
+  get parameterDescriptors () {
+    return [{
+      name: 'gain',
+      defaultValue: 0.707
+    }, {
+      /* more descriptors... */
+    }];
+  }
+
+  // The constructor accepts the initialization data.
+  constructor (options) {
+    // Calling super() is required for AudioParam initialization.
+    super(); 
+    this.gain.value = options.gain;
+    let someVar = 1 / this.sampleRate;
+    /* other initialization tasks */
+  }
+
+  // And audio process callback.
+  process (inputs, outputs, parameters, bufferLength) {
+    // Get |gain| array from gain AudioParam.
+    var gainArray = parameters.gain;
+
+    // Multichannel passthrough with gain control.
+    for (var output = 0; output < outputs.length; output++) {
+      for (var channel = 0; channel < channels.length; channel++) {
+        var inputChannel = inputs[output][channel];
+        var outputChannel = outputs[output][channel];
+        for (var i = 0; i < bufferLength; i++) {
+          outputChannel[i] = inputChannel[i] * gainArray[i];
+        }
+      }
+    }
+  }
+  
+  onmessage (event) {
+    // Do something with data from main thread.
+    var dataForMainThread = { ... };
+
+    // Send data to the main thread.
+    this.postMessage(dataForMainThread);
+  }
+});
 ```
