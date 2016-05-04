@@ -19,7 +19,7 @@ interface AudioWorklet {
 
 ## IDL: AudioWorkletNode
 
-`AudioWorkletNode` reprsents the main thread interface to the worklet processor runs on the audio thread. The current proposal supports both patterns: `new` constructor and the factory. 
+`AudioWorkletNode` reprsents the main thread interface associated with a audio worklet processor that runs on the audio thread. The current proposal supports both patterns: `new` constructor and the factory. 
 
 ```webidl
 [Constructor(DOMString name, 
@@ -40,6 +40,8 @@ partial interface BaseAudioContext : EventTarget {
 
 ## IDL: AudioNodeDescriptor and AudioParamDescriptor
 
+These dictionaries of descriptor are introduced to address the lack of proper constructors for `AudioParam` and `AudioNode`.
+
 ```webidl
 dictionary AudioNodeDescriptor {
     unsigned long? numberOfInputs = 1;
@@ -59,21 +61,21 @@ dicitonary AudioParamDescriptor {
 
 ## IDL: AudioWorkletGlobalScope and AudioWorkletProcessor
 
-A JavaScript file imported via `AudioWorklet.import()` will be evaluated in `AudioWorkletGlobalScope`. Also the definition of `AudioWorkletProcessor` class must be done in this scope.
+A JavaScript file imported via `AudioWorklet.import()` will be evaluated in `AudioWorkletGlobalScope`. Also the definition of `AudioWorkletProcessor` class must be done in this scope. User can extend `AudioWorkletProcessor` to define custom audio processing on the dedicated audio thread.
 
 ```webidl
 interface AudioWorkletGlobalScope : WorkletGlobalScope {
-    readonly attribute sampleRate;
-    readonly attribute bufferLength;
     void registerAudioWorkletProcessor (DOMString name, 
         Function classAudioWorkletProcessor);
 };
 
 interface AudioWorkletProcessor {
+    readonly attribute float sampleRate;
     readonly attribute sequence<AudioParamDescriptor> parameterDescriptors;
     void process (Float32Array[][] inputs, 
         Float32Array[][] outputs, 
-        Object parameters);
+        Object parameters,
+        unsigned long bufferLength);
     void postMessage (any message, optional sequence<Transferable> transfer);
     attribute EventHandler onmessage;
 }
