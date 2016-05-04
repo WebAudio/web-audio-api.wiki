@@ -63,15 +63,18 @@ A JavaScript file imported via `AudioWorklet.import()` will be evaluated in `Aud
 
 ```webidl
 interface AudioWorkletGlobalScope : WorkletGlobalScope {
-  readonly attribute sampleRate;
-  readonly attribute bufferLength;
-  void registerAudioWorkletProcessor (DOMString name, Function classConstructor);
+    readonly attribute sampleRate;
+    readonly attribute bufferLength;
+    void registerAudioWorkletProcessor (DOMString name, 
+        Function classAudioWorkletProcessor);
 };
 
 interface AudioWorkletProcessor {
-  readonly attribute sequence<AudioParamDescriptor> parameterDescriptors;
-  void process (Float32Array[][] inputs, Float32Array[][] outputs, Object parameters);
-  void postMessage (any message, optional sequence<Transferable> transfer);
-  attribute EventHandler onmessage;
+    readonly attribute sequence<AudioParamDescriptor> parameterDescriptors;
+    void process (Float32Array[][] inputs, 
+        Float32Array[][] outputs, 
+        Object parameters);
+    void postMessage (any message, optional sequence<Transferable> transfer);
+    attribute EventHandler onmessage;
 }
 ```
