@@ -5,7 +5,7 @@ This is a work-in-progress proposal of `AudioWorklet`. The original issues are:
 * Messaging: https://github.com/WebAudio/web-audio-api/issues/779
 
 
-## IDL: importing scripts
+## IDL: AudioWorklet
 
 ```webidl
 partial interface Window {
