@@ -128,7 +128,7 @@ registerAudioWorkletProcessor('Foo', class extends AudioWorkletProcessor {
     // Calling super() is required for AudioParam initialization.
     super(); 
     this.gain.value = options.gain;
-    let someVar = 1 / this.sampleRate;
+    var someVar = 1 / this.sampleRate;
     /* other initialization tasks */
   }
 
