@@ -100,8 +100,7 @@ interface AudioWorkletProcessor {
     readonly attribute sequence<AudioParamDescriptor> parameterDescriptors;
     void process (Float32Array[][] inputs, 
         Float32Array[][] outputs, 
-        Object parameters,
-        unsigned long bufferLength);
+        Object parameters);
     void postMessage (any message, optional sequence<Transferable> transfer);
     void onmessage ();
 }
@@ -133,7 +132,7 @@ registerAudioWorkletProcessor('Foo', class extends AudioWorkletProcessor {
   }
 
   // And audio process callback.
-  process (inputs, outputs, parameters, bufferLength) {
+  process (inputs, outputs, parameters) {
     // Get |gain| array from gain AudioParam.
     var gainArray = parameters.gain;
 
@@ -142,9 +141,8 @@ registerAudioWorkletProcessor('Foo', class extends AudioWorkletProcessor {
       for (var channel = 0; channel < channels.length; channel++) {
         var inputChannel = inputs[output][channel];
         var outputChannel = outputs[output][channel];
-        for (var i = 0; i < bufferLength; i++) {
+        for (var i = 0; i < outputChannel.length; i++)
           outputChannel[i] = inputChannel[i] * gainArray[i];
-        }
       }
     }
   }
