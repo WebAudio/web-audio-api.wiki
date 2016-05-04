@@ -22,14 +22,19 @@ interface AudioWorklet {
 `AudioWorkletNode` reprsents the main thread interface to the worklet processor runs on the audio thread. The current proposal supports both patterns: `new` constructor and the factory. 
 
 ```webidl
-[Constructor(DOMString name, AudioContext audioContext, any options, optional AudioNodeDescriptor audioNodeDescriptor)]
+[Constructor(DOMString name, 
+    AudioContext audioContext, 
+    any options, 
+    optional AudioNodeDescriptor audioNodeDescriptor)]
 interface AudioWorkletNode : AudioNode {
     void postMessage(any message, optional sequence<Transferable> transfer);
     attribute EventHandler onmessage;
 }
 
 partial interface BaseAudioContext : EventTarget {
-    AudioWorkletNode createAudioWorketNode(DOMString name, any options, optional AudioNodeDescriptor audioNodeDescriptor);
+    AudioWorkletNode createAudioWorketNode(DOMString name, 
+        any options, 
+        optional AudioNodeDescriptor audioNodeDescriptor);
 }
 ```
 
