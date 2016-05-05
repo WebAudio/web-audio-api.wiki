@@ -64,12 +64,12 @@ Promise.all([
 ]).then(onAudioWorkletReady);
 ```
 
-# IDL: AudioNodeDescriptor and AudioParamDescriptor
+# IDL: AudioNodeOptions and AudioParamDescriptor
 
 These dictionaries of descriptor are introduced to address the lack of proper constructors for `AudioParam` and `AudioNode`.
 
 ```webidl
-dictionary AudioNodeDescriptor {
+dictionary AudioNodeOptions {
     unsigned long? numberOfInputs = 1;
     unsigned long? numberOfOutputs = 1;
     unsigned long? channelCount = 1;
