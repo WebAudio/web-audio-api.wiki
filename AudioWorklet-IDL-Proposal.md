@@ -5,7 +5,9 @@ This is a work-in-progress proposal of `AudioWorklet`. The original issues are:
 * Messaging: https://github.com/WebAudio/web-audio-api/issues/779
 
 
-# IDL: AudioWorklet
+# Interfaces in Main Thread
+
+### AudioWorklet
 
 ```webidl
 partial interface Window {
@@ -13,26 +15,44 @@ partial interface Window {
 };
 
 interface AudioWorklet {
-    Promise<void> import(DOMString url);
+    Promise<void> import(DOMString moduleUrl);
 };
 ```
 
-### Examples
+### AudioNodeOptions
 
-```js
-window.audioWorklet.import('myGainNode.js').then(function () {
-  // Any task depends on myGainNode.js.
-});
+The dictionary `AudioNodeOptions` is for the initialization of new AudioNode constructors. 
+
+```webidl
+dictionary AudioNodeOptions {
+    unsigned long numberOfInputs;
+    unsigned long numberOfOutputs;
+    unsigned long channelCount;
+    ChannelCountMode channelCountMode;
+    ChannelInterpretation channelInterpretation;
+}
 ```
 
-# IDL: AudioWorkletNode
+Also the `AudioNodeOptions` dictionary can be extended to define node-specific properties.
 
-`AudioWorkletNode` reprsents the main thread interface associated with a audio worklet processor that runs on the audio thread. The current proposal supports both patterns: `new` constructor and the factory. 
+```webidl
+dictionary BiquadFilterNodeOptions : AudioNodeOptions {
+    DOMString type;
+    float frequency;
+    float Q;    
+    float gain;
+}
+```
+
+
+### AudioWorkletNode
+
+`AudioWorkletNode` represents the main thread interface associated with an audio worklet processor that runs on the audio thread. The current proposal supports both patterns: `new` constructor and the factory. 
 
 ```webidl
 [Constructor(AudioContext audioContext,
     DOMString name, 
-    optional any audioNodeOptions)]
+    optional AudioNodeOptions options)]
 interface AudioWorkletNode : AudioNode {
     void postMessage(any message, optional sequence<Transferable> transfer);
     attribute EventHandler onmessage;
@@ -40,12 +60,11 @@ interface AudioWorkletNode : AudioNode {
 
 partial interface BaseAudioContext : EventTarget {
     AudioWorkletNode createAudioWorketNode(DOMString name, 
-        any options, 
-        optional AudioNodeDescriptor audioNodeDescriptor);
+        optional AudioNodeOptions options);
 }
 ```
 
-### Examples
+## Examples
 
 ```js
 function onAudioWorkletReady() {
@@ -63,19 +82,13 @@ Promise.all([
 ]).then(onAudioWorkletReady);
 ```
 
-# IDL: AudioNodeOptions and AudioParamDescriptor
+# Interfaces in Audio Thread
 
-`AudioNodeOptions` is a dictionary for the initialization of new AudioNode constructors. `AudioParamDescriptor` is to define an instance of AudioParam within the class definition of `AudioWorkletProcessor`. These dictionaries are introduced to address the lack of proper constructors for `AudioParam` and `AudioNode`.
+### AudioParamDescriptor
+
+`AudioParamDescriptor` is to define an instance of AudioParam within the class definition of `AudioWorkletProcessor`. It is introduced to address the lack of proper constructors for `AudioParam`.
 
 ```webidl
-dictionary AudioNodeOptions {
-    unsigned long numberOfInputs;
-    unsigned long numberOfOutputs;
-    unsigned long channelCount;
-    ChannelCountMode channelCountMode;
-    ChannelInterpretation channelInterpretation;
-}
-
 dicitonary AudioParamDescriptor {
     DOMString name;
     float defaultValue = 0;
@@ -84,33 +97,21 @@ dicitonary AudioParamDescriptor {
 }
 ```
 
-Also the `AudioNodeOptions` dictionary can be extended to define node-specific properties.
+### AudioContextInfo
+
+This is to get context-related information inside of `AudioWorkletProcessor`.
 
 ```webidl
-dictionary BiquadFilterNodeOptions : AudioNodeOptions {
-    DOMString type;
-    float frequency;
-    float Q;    
-    float gain;
-}
-```
-
-# IDL: AudioWorkletGlobalScope and AudioWorkletProcessor
-
-A JavaScript file imported via `AudioWorklet.import()` will be evaluated in `AudioWorkletGlobalScope`. Also the definition of `AudioWorkletProcessor` class must be done in this scope. User can extend `AudioWorkletProcessor` to define custom audio processing on the dedicated audio thread.
-
-```webidl
-interface AudioWorkletGlobalScope : WorkletGlobalScope {
-    void registerAudioWorkletProcessor (DOMString name, 
-        Function classAudioWorkletProcessor);
-};
-
 dictionary AudioContextInfo {
     float playbackTime;
     unsigned long sampleRate;
     unsigned long framesToProcess;
 };
+```
 
+### AudioWorkletProcessor
+
+```webidl
 [Constructor(AudioContextInfo info)]
 interface AudioWorkletProcessor {
     readonly attribute sequence<AudioParamDescriptor> parameterDescriptors;
@@ -123,7 +124,18 @@ interface AudioWorkletProcessor {
 }
 ```
 
-### Examples
+### AudioWorkletGlobalScope
+
+A JavaScript file imported via `AudioWorklet.import()` will be evaluated in `AudioWorkletGlobalScope`. Also the definition of `AudioWorkletProcessor` class must be done in this scope. User can extend `AudioWorkletProcessor` to define custom audio processing on the dedicated audio thread.
+
+```webidl
+interface AudioWorkletGlobalScope : WorkletGlobalScope {
+    void registerAudioWorkletProcessor (DOMString name, 
+        Function classAudioWorkletProcessor);
+};
+```
+
+## Examples
 
 ```js
 // A separate JS file
@@ -144,6 +156,7 @@ registerAudioWorkletProcessor('Foo', class extends AudioWorkletProcessor {
     // Calling super() is required for AudioParam initialization.
     super(); 
     this.lastUpdated = info.playbackTime;
+    this.oneOverFs = 1 / info.sampleRate;
   }
 
   // And audio process callback.
