@@ -32,8 +32,7 @@ window.audioWorklet.import('myGainNode.js').then(function () {
 ```webidl
 [Constructor(AudioContext audioContext,
     DOMString name, 
-    any options, 
-    optional AudioNodeDescriptor audioNodeDescriptor)]
+    optional any audioNodeOptions)]
 interface AudioWorkletNode : AudioNode {
     void postMessage(any message, optional sequence<Transferable> transfer);
     attribute EventHandler onmessage;
@@ -52,7 +51,7 @@ partial interface BaseAudioContext : EventTarget {
 function onAudioWorkletReady() {
   var context = new AudioContext();
   var osc = new OscillatorNode(context);
-  var fooNode = new AudioWorkletNode(context, 'fooNode');
+  var fooNode = new AudioWorkletNode(context, 'fooNode', { gain: 0.707 });
   var barNode = new AudioWorkletNode(context, 'barNode');
 
   osc.connect(fooNode).connect(barNode).connect(context.destination);
@@ -66,22 +65,33 @@ Promise.all([
 
 # IDL: AudioNodeOptions and AudioParamDescriptor
 
-These dictionaries of descriptor are introduced to address the lack of proper constructors for `AudioParam` and `AudioNode`.
+`AudioNodeOptions` is a dictionary for the initialization of new AudioNode constructors. `AudioParamDescriptor` is to define an instance of AudioParam within the class definition of `AudioWorkletProcessor`. These dictionaries are introduced to address the lack of proper constructors for `AudioParam` and `AudioNode`.
 
 ```webidl
 dictionary AudioNodeOptions {
-    unsigned long? numberOfInputs = 1;
-    unsigned long? numberOfOutputs = 1;
-    unsigned long? channelCount = 1;
-    ChannelCountMode? channelCountMode = "max";
-    ChannelInterpretation? channelInterpretation = "speakers";
+    unsigned long numberOfInputs;
+    unsigned long numberOfOutputs;
+    unsigned long channelCount;
+    ChannelCountMode channelCountMode;
+    ChannelInterpretation channelInterpretation;
 }
 
 dicitonary AudioParamDescriptor {
     DOMString name;
-    float? defaultValue = 0;
-    float? minValue = -Infinity;
-    float? maxValue = Infinity;
+    float defaultValue = 0;
+    float minValue = -Infinity;
+    float maxValue = Infinity;
+}
+```
+
+Also the `AudioNodeOptions` dictionary can be extended to define node-specific properties.
+
+```webidl
+dictionary BiquadFilterNodeOptions : AudioNodeOptions {
+    DOMString type;
+    float frequency;
+    float Q;    
+    float gain;
 }
 ```
 
@@ -95,12 +105,19 @@ interface AudioWorkletGlobalScope : WorkletGlobalScope {
         Function classAudioWorkletProcessor);
 };
 
+dictionary AudioContextInfo {
+    float playbackTime;
+    unsigned long sampleRate;
+    unsigned long framesToProcess;
+};
+
+[Constructor(AudioContextInfo info)]
 interface AudioWorkletProcessor {
-    readonly attribute float sampleRate;
     readonly attribute sequence<AudioParamDescriptor> parameterDescriptors;
     void process (Float32Array[][] inputs, 
         Float32Array[][] outputs, 
-        Object parameters);
+        Object parameters, 
+        AudioContextInfo info);
     void postMessage (any message, optional sequence<Transferable> transfer);
     void onmessage ();
 }
@@ -123,16 +140,17 @@ registerAudioWorkletProcessor('Foo', class extends AudioWorkletProcessor {
   }
 
   // The constructor accepts the initialization data.
-  constructor (options) {
+  constructor (info) {
     // Calling super() is required for AudioParam initialization.
     super(); 
-    this.gain.value = options.gain;
-    var someVar = 1 / this.sampleRate;
-    /* other initialization tasks */
+    this.lastUpdated = info.playbackTime;
   }
 
   // And audio process callback.
-  process (inputs, outputs, parameters) {
+  process (inputs, outputs, parameters, info) {
+    // Use |AudioContextInfo| to query the time stamp or sample rate.
+    this.lastUpdated = info.playbackTime;
+
     // Get |gain| array from gain AudioParam.
     var gainArray = parameters.gain;
 
@@ -141,7 +159,7 @@ registerAudioWorkletProcessor('Foo', class extends AudioWorkletProcessor {
       for (var channel = 0; channel < channels.length; channel++) {
         var inputChannel = inputs[output][channel];
         var outputChannel = outputs[output][channel];
-        for (var i = 0; i < outputChannel.length; i++)
+        for (var i = 0; i < info.framesToProcess; i++)
           outputChannel[i] = inputChannel[i] * gainArray[i];
       }
     }
