@@ -6,12 +6,14 @@ Main thread JavaScript code:
 
 ```js
 window.audioWorklet.import('bitcrusher.js').then(function () {
-  var context = new AudioContext();
-  var osc = new OscillatorNode(context, { frequency: 220 });
-  var bitcrusher = new AudioWorkletNode(context, 'Bitcrusher', { bitDepth: 8, frequencyReduction: 0.5 });
-  var amp = new GainNode(context);
+  let context = new AudioContext();
+  let osc = new OscillatorNode(context);
+  let amp = new GainNode(context);
+  let bitcrusher = new AudioWorkletNode(context, 'Bitcrusher', { 
+    bitDepth: 8, frequencyReduction: 0.5 
+  });
 
-  osc.connect(bitcrusher).connect(amp);
+  osc.connect(bitcrusher).connect(amp).connect(context.destination);
 });
 ```
 
