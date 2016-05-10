@@ -54,7 +54,8 @@ registerAudioWorkletProcessor('Bitcrusher', class extends AudioWorkletProcessor 
         this.phase += frequencyReduction[i];
         if (this.phase >= 1.0) {
           this.phase -= 1.0;
-          this.lastSampleValue = step * Math.floor(input[channel][i] / step + 0.5);
+          this.lastSampleValue = 
+            step * Math.floor(input[channel][i] / step + 0.5);
         }
         output[channel][i] = this.lastSampleValue;
       }
