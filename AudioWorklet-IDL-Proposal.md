@@ -131,7 +131,7 @@ A JavaScript file imported via `AudioWorklet.import()` will be evaluated in `Aud
 ```webidl
 interface AudioWorkletGlobalScope : WorkletGlobalScope {
     void registerAudioWorkletProcessor (DOMString name, 
-        Function classAudioWorkletProcessor);
+        Function audioWorkletProcessorDefinition);
 };
 ```
 
