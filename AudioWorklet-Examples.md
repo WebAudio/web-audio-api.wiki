@@ -14,6 +14,7 @@ window.audioWorklet.import('bitcrusher.js').then(function () {
   });
 
   osc.connect(bitcrusher).connect(amp).connect(context.destination);
+  osc.start();
 });
 ```
 
