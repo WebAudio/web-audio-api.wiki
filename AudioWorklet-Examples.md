@@ -65,3 +65,123 @@ registerAudioWorkletProcessor('Bitcrusher', class extends AudioWorkletProcessor 
 
 });
 ```
+
+### VU Meter
+
+Main thread JavaScript code:
+
+```js
+class VUMeterNode extends AudioWorkletNode {
+  constructor(context, options) {
+    // force options appropriately for this node type (QUESTION: should there be speced defaults?)
+    options.numberOfInputs = 1;
+    options.numberOfOutputs = 0;
+    options.channelCount = 1;
+    options.channelCountMode = 'max';
+
+    super(context, 'VUMeter', options);
+
+    // initialize default values of audio-side attributes
+    this._updateInterval = 100;    // QUESTION: can we define const in JS file also imported by audio thread?
+    this._volume = 0;
+
+    // initialize audio-side attributes from AudioNodeOptions if provided
+    if (options.hasOwnProperty('updateInterval')) {
+      this.updateInterval = options.updateInterval;  // note: calls setter function to send to audio thread
+    }
+  }
+
+  // getter/setter pairs to read or mutate audio-side attributes
+
+  get updateInterval() {
+    return this._updateInterval;
+  }
+  set updateInterval(value) {
+    this._updateInterval = value;
+    postMessage({updateInterval: value});
+  }
+
+  // getter function for read-only values provided by audio-side
+  get volume() {
+    return this._volume;
+  }
+
+  // handle updated values from audio side
+  onmessage(event) {
+    if (event.data.hasOwnProperty('volume')) {
+      this._volume = event.data.volume;
+    }
+  }
+}
+
+window.audioWorklet.import('vuMeter.js').then(function () {
+  let context = new AudioContext();
+  let micNode = ...;  // obtain microphone node from getUserMedia()
+  let vuNode = new VUMeterNode(context, { 
+    updateInterval: 50,
+  });
+
+  micNode.connect(vuNode);
+
+  window.requestAnimationFrame(function(timestamp) {
+    if (vuNode) {
+      // Draw a bar based on vuNode.volume and vuNode.clip
+    }
+  });
+});
+```
+
+Audio thread JavaScript code: `vuMeter.js`
+
+```js
+registerAudioWorkletProcessor('VUMeter', class extends AudioWorkletProcessor {
+
+  const SMOOTHING = 0.9;
+
+  get parameterDescriptors () {
+    return [];  // QUESTION: can this function definition be omitted if there are no AudioParams?
+  }
+
+  constructor (info) {
+    super();
+    this.sampleRate = info.sampleRate; // NOTE: must cache to make available for use outside process()
+
+    this.timeToNextUpdate = 0.1 * this.sampleRate;
+    this.volume = 0;
+    this.updateInterval = 100;  // QUESTION: see note above on duplicated definitions
+    this.lastDataValue = 0;
+  }
+
+  set updateInterval(value) {
+    this.updateFrames = Math.round(value * this.sampleRate / 1000);
+  }
+
+  process (inputs, outputs, parameters, info) {
+    var buf = inputs[0][0];  // Node forces mono
+    var bufLength = buf.length;
+    var sum = 0;
+    var x;
+
+    // Do a root-mean-square on the samples: sum up the squares...
+    for (var i=0; i<bufLength; i++) {
+      x = buf[i];
+      sum += x * x;
+    }
+
+    // ... then take the square root of the sum.
+    var rms =  Math.sqrt(sum / bufLength);
+
+    // Now smooth this out with the smoothing factor applied
+    // to the previous sample - take the max here because we
+    // want "fast attack, slow release."
+    this.volume = Math.max(rms, this.volume * SMOOTHING);
+    
+    // How long has it been since our last update?
+    this.timeToNextUpdate -= event.node.last;
+    if (this.timeToNextUpdate<0) {
+      this.timeToNextUpdate = this.updateFrames;
+      event.node.postMessage({volume: this.volume});
+    }
+  }
+});
+```
