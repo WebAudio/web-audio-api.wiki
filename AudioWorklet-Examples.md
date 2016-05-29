@@ -180,7 +180,7 @@ registerAudioWorkletProcessor('VUMeter', class extends AudioWorkletProcessor {
     this.timeToNextUpdate -= event.node.last;
     if (this.timeToNextUpdate<0) {
       this.timeToNextUpdate = this.updateFrames;
-      event.node.postMessage({volume: this.volume});
+      postMessage({volume: this.volume});
     }
   }
 });
