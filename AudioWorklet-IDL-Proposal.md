@@ -35,6 +35,8 @@ dictionary AudioNodeOptions {
 
 Also the `AudioNodeOptions` dictionary can be extended to define node-specific properties.
 
+> QUESTION: does this imply that such properties automatically initialize `AudioParam`s of the same name as the examples suggest?
+
 ```webidl
 dictionary BiquadFilterNodeOptions : AudioNodeOptions {
     DOMString type;
