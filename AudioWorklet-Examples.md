@@ -10,7 +10,7 @@ window.audioWorklet.import('bitcrusher.js').then(function () {
   let osc = new OscillatorNode(context);
   let amp = new GainNode(context);
   let bitcrusher = new AudioWorkletNode(context, 'Bitcrusher', { 
-    bitDepth: 8, frequencyReduction: 0.5 
+    bitDepth: 8, frequencyReduction: 0.5  // QUESTION: how do these become initial AudioParam values?
   });
 
   osc.connect(bitcrusher).connect(amp).connect(context.destination);
