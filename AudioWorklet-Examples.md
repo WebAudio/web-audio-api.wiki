@@ -32,7 +32,7 @@ Audio thread JavaScript code: `bitcrusher.js`
 ```js
 registerAudioWorkletProcessor('Bitcrusher', class extends AudioWorkletProcessor {
 
-  get parameterDescriptors () {
+  static get parameterDescriptors () {
     return [{
       name: 'bitDepth',
       defaultValue: 12,
