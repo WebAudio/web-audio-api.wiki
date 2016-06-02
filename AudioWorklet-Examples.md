@@ -1,5 +1,9 @@
 # AudioWorklet Examples
 
+### Status
+
+These examples are currently being reworked to reflect WG discussion of 2 June 2016. They may not match the IDL page yet.
+
 ### Bitcrusher
 
 Main thread JavaScript code:
@@ -9,8 +13,13 @@ window.audioWorklet.import('bitcrusher.js').then(function () {
   let context = new AudioContext();
   let osc = new OscillatorNode(context);
   let amp = new GainNode(context);
+
+  // Create a worklet node. 'Bitcrusher' identifies the AudioWorkletProcessor previously
+  // registered when bitcrusher.js was imported. The options automatically initialize the
+  // correspondingly named AudioParams.
+
   let bitcrusher = new AudioWorkletNode(context, 'Bitcrusher', { 
-    bitDepth: 8, frequencyReduction: 0.5  // QUESTION: how do these become initial AudioParam values?
+    bitDepth: 8, frequencyReduction: 0.5
   });
 
   osc.connect(bitcrusher).connect(amp).connect(context.destination);
@@ -37,10 +46,12 @@ registerAudioWorkletProcessor('Bitcrusher', class extends AudioWorkletProcessor 
     }]
   }
 
-  constructor (info) {
+  constructor (info, options) {
+    // We don't need to look at options: only AudioParams are initialized,
+    // which were taken care of by the node.
     super();
     this.phase = 0;
-    this.lastDataValue = 0;
+    this.lastSampleValue = 0;
   }
 
   process (inputs, outputs, parameters, info) {
@@ -79,16 +90,15 @@ class VUMeterNode extends AudioWorkletNode {
     options.channelCount = 1;
     options.channelCountMode = 'max';
 
+    if (!options.hasOwnProperty('updateInterval') {
+      options.updateInterval = 100;   // default the update interval of the meter
+    }
+
     super(context, 'VUMeter', options);
 
-    // initialize default values of audio-side attributes
-    this._updateInterval = 100;    // QUESTION: can we define const in JS file also imported by audio thread?
+    // initialize mirrored state of the Processor
+    this._updateInterval = options.updateInterval
     this._volume = 0;
-
-    // initialize audio-side attributes from AudioNodeOptions if provided
-    if (options.hasOwnProperty('updateInterval')) {
-      this.updateInterval = options.updateInterval;  // note: calls setter function to send to audio thread
-    }
   }
 
   // getter/setter pairs to read or mutate audio-side attributes
@@ -125,7 +135,7 @@ window.audioWorklet.import('vuMeter.js').then(function () {
 
   window.requestAnimationFrame(function(timestamp) {
     if (vuNode) {
-      // Draw a bar based on vuNode.volume and vuNode.clip
+      // Draw a bar based on vuNode.volume
     }
   });
 });
@@ -138,13 +148,12 @@ registerAudioWorkletProcessor('VUMeter', class extends AudioWorkletProcessor {
 
   const SMOOTHING = 0.9;
 
-  get parameterDescriptors () {
+  static get parameterDescriptors () {
     return [];  // QUESTION: can this function definition be omitted if there are no AudioParams?
   }
 
-  constructor (info) {
-    super();
-    this.sampleRate = info.sampleRate; // NOTE: must cache to make available for use outside process()
+  constructor (options) {
+    super(options);  // NOTE: info can become an attribute of type AudioContextInfo that is populated by the superclass constructor
 
     this.timeToNextUpdate = 0.1 * this.sampleRate;
     this.volume = 0;
@@ -153,10 +162,10 @@ registerAudioWorkletProcessor('VUMeter', class extends AudioWorkletProcessor {
   }
 
   set updateInterval(value) {
-    this.updateFrames = Math.round(value * this.sampleRate / 1000);
+    this.updateFrames = Math.round(value * this.info.sampleRate / 1000);
   }
 
-  process (inputs, outputs, parameters, info) {
+  process (inputs, outputs, parameters) {
     var buf = inputs[0][0];  // Node forces mono
     var bufLength = buf.length;
     var sum = 0;
@@ -177,7 +186,7 @@ registerAudioWorkletProcessor('VUMeter', class extends AudioWorkletProcessor {
     this.volume = Math.max(rms, this.volume * SMOOTHING);
     
     // How long has it been since our last update?
-    this.timeToNextUpdate -= event.node.last;
+    this.timeToNextUpdate -= this.info.framesToProcess / this.info.sampleRate;
     if (this.timeToNextUpdate<0) {
       this.timeToNextUpdate = this.updateFrames;
       postMessage({volume: this.volume});
