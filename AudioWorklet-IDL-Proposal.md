@@ -35,8 +35,6 @@ dictionary AudioNodeOptions {
 
 Also the `AudioNodeOptions` dictionary can be extended to define node-specific properties.
 
-> QUESTION: does this imply that such properties automatically initialize `AudioParam`s of the same name as the examples suggest?
-
 ```webidl
 dictionary BiquadFilterNodeOptions : AudioNodeOptions {
     DOMString type;
@@ -107,7 +105,6 @@ This is to get context-related information inside of `AudioWorkletProcessor`.
 dictionary AudioContextInfo {
     float playbackTime;
     unsigned long sampleRate;
-    unsigned long framesToProcess;
 };
 ```
 
@@ -117,10 +114,10 @@ dictionary AudioContextInfo {
 [Constructor(AudioContextInfo info)]
 interface AudioWorkletProcessor {
     readonly attribute sequence<AudioParamDescriptor> parameterDescriptors;
+    readonly attribute AudioContextInfo contextInfo;
     void process (Float32Array[][] inputs, 
         Float32Array[][] outputs, 
-        Object parameters, 
-        AudioContextInfo info);
+        Object parameters);
     void postMessage (any message, optional sequence<Transferable> transfer);
     void onmessage ();
 }
@@ -154,17 +151,17 @@ registerAudioWorkletProcessor('Foo', class extends AudioWorkletProcessor {
   }
 
   // The constructor accepts the initialization data.
-  constructor (info) {
+  constructor (options) {
     // Calling super() is required for AudioParam initialization.
-    super(); 
-    this.lastUpdated = info.playbackTime;
-    this.oneOverFs = 1 / info.sampleRate;
+    super(options);
+    this.lastUpdated = this.contextInfo.playbackTime;
+    this.oneOverFs = 1 / this.contextInfo.sampleRate;
   }
 
   // And audio process callback.
-  process (inputs, outputs, parameters, info) {
+  process (inputs, outputs, parameters) {
     // Use |AudioContextInfo| to query the time stamp or sample rate.
-    this.lastUpdated = info.playbackTime;
+    this.lastUpdated = this.contextInfo.playbackTime;
 
     // Get |gain| array from gain AudioParam.
     var gainArray = parameters.gain;
@@ -174,7 +171,7 @@ registerAudioWorkletProcessor('Foo', class extends AudioWorkletProcessor {
       for (var channel = 0; channel < channels.length; channel++) {
         var inputChannel = inputs[output][channel];
         var outputChannel = outputs[output][channel];
-        for (var i = 0; i < info.framesToProcess; i++)
+        for (var i = 0; i < outputChannel.length; i++)
           outputChannel[i] = inputChannel[i] * gainArray[i];
       }
     }
