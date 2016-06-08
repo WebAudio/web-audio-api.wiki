@@ -54,10 +54,10 @@ registerAudioWorkletProcessor('BitCrusher', class extends AudioWorkletProcessor 
   }
 
   process (inputs, outputs, parameters) {
-    let input = inputs[0];
-    let output = outputs[0];
-    let bitDepth = parameters.bitDepth;
-    let frequencyReduction = parameters.frequencyReduction;
+    var input = inputs[0];
+    var output = outputs[0];
+    var bitDepth = parameters.bitDepth;
+    var frequencyReduction = parameters.frequencyReduction;
     
     for (var channel = 0; channel < output.length; ++channel) { 
       for (var i = 0; i < output[channel].length; ++i) {
