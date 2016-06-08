@@ -14,12 +14,13 @@ window.audioWorklet.import('bitcrusher.js').then(function () {
   let osc = new OscillatorNode(context);
   let amp = new GainNode(context);
 
-  // Create a worklet node. 'Bitcrusher' identifies the AudioWorkletProcessor previously
+  // Create a worklet node. 'BitCrusher' identifies the AudioWorkletProcessor previously
   // registered when bitcrusher.js was imported. The options automatically initialize the
   // correspondingly named AudioParams.
 
-  let bitcrusher = new AudioWorkletNode(context, 'Bitcrusher', { 
-    bitDepth: 8, frequencyReduction: 0.5
+  let bitcrusher = new AudioWorkletNode(context, 'BitCrusher', { 
+    bitDepth: 8, 
+    frequencyReduction: 0.5
   });
 
   osc.connect(bitcrusher).connect(amp).connect(context.destination);
@@ -30,7 +31,7 @@ window.audioWorklet.import('bitcrusher.js').then(function () {
 Audio thread JavaScript code: `bitcrusher.js`
 
 ```js
-registerAudioWorkletProcessor('Bitcrusher', class extends AudioWorkletProcessor {
+registerAudioWorkletProcessor('BitCrusher', class extends AudioWorkletProcessor {
 
   static get parameterDescriptors () {
     return [{
@@ -46,22 +47,22 @@ registerAudioWorkletProcessor('Bitcrusher', class extends AudioWorkletProcessor 
     }]
   }
 
-  constructor (info, options) {
+  constructor (options) {
     // We don't need to look at options: only AudioParams are initialized,
     // which were taken care of by the node.
-    super();
+    super(options);
     this.phase = 0;
     this.lastSampleValue = 0;
   }
 
-  process (inputs, outputs, parameters, info) {
+  process (inputs, outputs, parameters) {
     let input = inputs[0];
     let output = outputs[0];
     let bitDepth = parameters.bitDepth;
     let frequencyReduction = parameters.frequencyReduction;
     
     for (var channel = 0; channel < output.length; ++channel) { 
-      for (var i = 0; i < info.framesToProcess; ++i) {
+      for (var i = 0; i < output[channel].length; ++i) {
         let step = Math.pow(1 / 2, bitDepth[i]);
         this.phase += frequencyReduction[i];
         if (this.phase >= 1.0) {
