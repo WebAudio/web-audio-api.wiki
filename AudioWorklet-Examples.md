@@ -6,19 +6,19 @@ These examples are currently being reworked to reflect WG discussion of 2 June 2
 
 ### Bitcrusher
 
-Main thread JavaScript code:
+#### Global Scope
 
 ```js
 window.audioWorklet.import('bitcrusher.js').then(function () {
-  let context = new AudioContext();
-  let osc = new OscillatorNode(context);
-  let amp = new GainNode(context);
+  var context = new AudioContext();
+  var osc = new OscillatorNode(context);
+  var amp = new GainNode(context);
 
-  // Create a worklet node. 'BitCrusher' identifies the AudioWorkletProcessor previously
-  // registered when bitcrusher.js was imported. The options automatically initialize the
-  // correspondingly named AudioParams.
-
-  let bitcrusher = new AudioWorkletNode(context, 'BitCrusher', { 
+  // Create a worklet node. 'BitCrusher' identifies the 
+  // AudioWorkletProcessor previously registered when
+  // bitcrusher.js was imported. The options automatically
+  // initialize the correspondingly named AudioParams.
+  var bitcrusher = new AudioWorkletNode(context, 'BitCrusher', { 
     bitDepth: 8, 
     frequencyReduction: 0.5
   });
@@ -28,7 +28,7 @@ window.audioWorklet.import('bitcrusher.js').then(function () {
 });
 ```
 
-Audio thread JavaScript code: `bitcrusher.js`
+#### AudioWorkletGlobalScope: `bitcrusher.js`
 
 ```js
 registerAudioWorkletProcessor('BitCrusher', class extends AudioWorkletProcessor {
