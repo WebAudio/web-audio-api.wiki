@@ -1,6 +1,6 @@
 # AudioWorklet Examples
 
-_These examples are currently being reworked to reflect WG discussion of 2 June 2016. They may not match the IDL page yet._
+_NOTE: These examples are currently being reworked to reflect WG discussion of 2 June 2016. They may not match the IDL page yet._
 
 ### Bitcrusher
 
