@@ -67,10 +67,20 @@ partial interface BaseAudioContext : EventTarget {
 ## Examples
 
 ```js
+
+// Define the main thread behavior on AudiioWorkletNode.
+class FooNode extends AudioWorkletNode {
+  constructor (context, options) {
+    super(context, 'foo', options);
+    if (options.hasOwnProperty('gain')
+      this.gain.value = options.gain;
+  }
+}
+
 function onAudioWorkletReady() {
   var context = new AudioContext();
   var osc = new OscillatorNode(context);
-  var fooNode = new AudioWorkletNode(context, 'fooNode', { gain: 0.707 });
+  var fooNode = new FooNode(context, { gain: 0.707 });
   var barNode = new AudioWorkletNode(context, 'barNode');
 
   osc.connect(fooNode).connect(barNode).connect(context.destination);
