@@ -93,7 +93,7 @@ class VUMeterNode extends AudioWorkletNode {
     options.channelCount = 1;
     
     options.updatingInterval = options.hasOwnProperty('updatingInterval') 
-    	? options.updatingInterval 
+      ? options.updatingInterval 
       : 100;
 
     super(context, 'VUMeter', options);
@@ -137,7 +137,7 @@ var VU_METER_SMOOTHING = 0.9;
 
 registerAudioWorkletProcessor('VUMeter', class extends AudioWorkletProcessor {
 
-  // Note: No AudioParam is declared.
+  // Note: AudioParam definition can be omitted.
 
   constructor (options) {
     super(options);
