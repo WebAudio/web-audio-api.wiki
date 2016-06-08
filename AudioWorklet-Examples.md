@@ -196,7 +196,6 @@ registerAudioWorkletProcessor('VUMeter', class extends AudioWorkletProcessor {
     requestAnimationFrame(function () {
        vuMeterNode.draw();
     });
-
   });
 </script>
 ```
