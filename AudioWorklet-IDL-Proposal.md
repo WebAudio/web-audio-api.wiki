@@ -92,6 +92,8 @@ Promise.all([
 ]).then(onAudioWorkletReady);
 ```
 
+* If AudioWorkletNode lacks the definition of the corresponding processor, it should throw.
+
 # Interfaces in Audio Thread
 
 ### AudioParamDescriptor
