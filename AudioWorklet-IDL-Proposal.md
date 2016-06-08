@@ -198,3 +198,11 @@ registerAudioWorkletProcessor('Foo', class extends AudioWorkletProcessor {
   }
 });
 ```
+
+# Construction order
+
+1. Start AudioWorkletNode constructor().
+2. Start super() in AudioWorkletNode: `this` as in AudioWorkletNode is accessible after this point.
+3. Start super() in AudioWorkletProcessor: AudioParams are created at this point.
+4. Run the rest of AudioWorkletProcessor constructor().
+5. Return to AudioWorkletNode constructor() and finish the rest: the parameter initialization happens here.
