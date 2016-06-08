@@ -91,7 +91,7 @@ class VUMeterNode extends AudioWorkletNode {
     options.channelCount = 1;
     options.channelCountMode = 'max';
 
-    if (!options.hasOwnProperty('updateInterval') {
+    if (!options.hasOwnProperty('updateInterval')) {
       options.updateInterval = 100;   // default the update interval of the meter
     }
 
@@ -107,14 +107,19 @@ class VUMeterNode extends AudioWorkletNode {
   get updateInterval() {
     return this._updateInterval;
   }
+
   set updateInterval(value) {
     this._updateInterval = value;
-    postMessage({updateInterval: value});
+    this.postMessage({ updateInterval: value });
   }
 
   // getter function for read-only values provided by audio-side
   get volume() {
     return this._volume;
+  }
+
+  draw () {
+    // draw the meter based on the volume value.
   }
 
   // handle updated values from audio side
@@ -125,72 +130,68 @@ class VUMeterNode extends AudioWorkletNode {
   }
 }
 
-window.audioWorklet.import('vuMeter.js').then(function () {
+window.audioWorklet.import('vumeternode.js').then(function () {
   let context = new AudioContext();
   let micNode = ...;  // obtain microphone node from getUserMedia()
-  let vuNode = new VUMeterNode(context, { 
+  let meterNode = new VUMeterNode(context, { 
     updateInterval: 50,
   });
 
-  micNode.connect(vuNode);
+  micNode.connect(meterNode);
 
   window.requestAnimationFrame(function(timestamp) {
-    if (vuNode) {
-      // Draw a bar based on vuNode.volume
+    if (meterNode) {
+      meterNode.draw();
     }
   });
 });
 ```
 
-Audio thread JavaScript code: `vuMeter.js`
+Audio thread JavaScript code: `vumeternode.js`
 
 ```js
 registerAudioWorkletProcessor('VUMeter', class extends AudioWorkletProcessor {
 
+  // NOTE: const is not available in ES6 yet.
   const SMOOTHING = 0.9;
 
-  static get parameterDescriptors () {
-    return [];  // QUESTION: can this function definition be omitted if there are no AudioParams?
-  }
-
   constructor (options) {
-    super(options);  // NOTE: info can become an attribute of type AudioContextInfo that is populated by the superclass constructor
-
-    this.timeToNextUpdate = 0.1 * this.sampleRate;
-    this.volume = 0;
-    this.updateInterval = 100;  // QUESTION: see note above on duplicated definitions
-    this.lastDataValue = 0;
+    super(options);
+    this._volume = 0;
+    this._lastSampleValue = 0;
+    this._nextUpdate = 0.1 * this.contextInfo.sampleRate;
+    this._updateInterval = 100;
+    this._updateFrames = 100;
   }
 
-  set updateInterval(value) {
-    this.updateFrames = Math.round(value * this.info.sampleRate / 1000);
+  set updateInterval(interval) {
+    this._updateFrames = Math.round(interval * this.contextInfo.sampleRate / 1000);
   }
 
   process (inputs, outputs, parameters) {
-    var buf = inputs[0][0];  // Node forces mono
-    var bufLength = buf.length;
-    var sum = 0;
-    var x;
+    var buffer = inputs[0][0];
+    var bufferLength = buffer.length;
+    var sum = 0, x = 0, rms = 0;
 
     // Do a root-mean-square on the samples: sum up the squares...
-    for (var i=0; i<bufLength; i++) {
-      x = buf[i];
+    for (var i = 0; i < bufferLength; ++i) {
+      x = buffer[i];
       sum += x * x;
     }
 
     // ... then take the square root of the sum.
-    var rms =  Math.sqrt(sum / bufLength);
+    rms =  Math.sqrt(sum / bufferLength);
 
     // Now smooth this out with the smoothing factor applied
     // to the previous sample - take the max here because we
     // want "fast attack, slow release."
-    this.volume = Math.max(rms, this.volume * SMOOTHING);
+    this._volume = Math.max(rms, this._volume * SMOOTHING);
     
     // How long has it been since our last update?
-    this.timeToNextUpdate -= this.info.framesToProcess / this.info.sampleRate;
-    if (this.timeToNextUpdate<0) {
-      this.timeToNextUpdate = this.updateFrames;
-      postMessage({volume: this.volume});
+    this._nextUpdate -= bufferLength / this.contextInfo.sampleRate;
+    if (this._nextUpdate < 0) {
+      this._nextUpdate = this._updateFrames;
+      this.postMessage({ volume: this._volume });
     }
   }
 });
