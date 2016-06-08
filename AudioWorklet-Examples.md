@@ -130,24 +130,6 @@ class VUMeterNode extends AudioWorkletNode {
 var importAudioWorkletNode = window.audioWorklet.import('vumeterprocessor.js');
 ```
 
-```js
-window.audioWorklet.import('vumeternode.js').then(function () {
-  let context = new AudioContext();
-  let micNode = ...;  // obtain microphone node from getUserMedia()
-  let meterNode = new VUMeterNode(context, { 
-    updateInterval: 50,
-  });
-
-  micNode.connect(meterNode);
-
-  window.requestAnimationFrame(function(timestamp) {
-    if (meterNode) {
-      meterNode.draw();
-    }
-  });
-});
-```
-
 #### AudioWorkletGlobalScope: `vumeterprocessor.js`
 
 ```js
@@ -198,4 +180,23 @@ registerAudioWorkletProcessor('VUMeter', class extends AudioWorkletProcessor {
       this.updatingInterval = event.data.updatingInterval;
   }
 });
+```
+
+#### Main HTML file
+
+```html
+<script src="vumeternode.js"></script>
+<script>
+  importAudioWorkletNode.then(function () {
+    var context = new AudioContext();
+    var microphone = GET_MIRCOPHONE(); // e.g) a live input from getUserMedia().
+    var vuMeterNode = new VUMeterNode(context, { updatingInterval: 50 });
+
+    microphone.connnect(vuMeterNode);
+    requestAnimationFrame(function () {
+       vuMeterNode.draw();
+    });
+
+  });
+</script>
 ```
