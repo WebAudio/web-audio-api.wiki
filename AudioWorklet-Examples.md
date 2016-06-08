@@ -110,10 +110,6 @@ class VUMeterNode extends AudioWorkletNode {
     this.postMessage({ updatingInterval: intervalValue });
   }
 
-  get volume() {
-    return this.volume;
-  }
-
   draw () {
     /** Draw the meter based on the volume value. **/
   }
