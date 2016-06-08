@@ -80,7 +80,7 @@ registerAudioWorkletProcessor('BitCrusher', class extends AudioWorkletProcessor 
 
 ### VU Meter
 
-#### Global Scope
+#### Global Scope: `vumeternode.js`
 
 ```js
 class VUMeterNode extends AudioWorkletNode {
@@ -127,7 +127,7 @@ class VUMeterNode extends AudioWorkletNode {
   }
 }
 
-var importAudioWorkletNode = window.audioWorklet.import('vumeternode.js');
+var importAudioWorkletNode = window.audioWorklet.import('vumeterprocessor.js');
 ```
 
 ```js
@@ -148,7 +148,7 @@ window.audioWorklet.import('vumeternode.js').then(function () {
 });
 ```
 
-#### AudioWorkletGlobalScope: `vumeternode.js`
+#### AudioWorkletGlobalScope: `vumeterprocessor.js`
 
 ```js
 var VU_METER_SMOOTHING = 0.9;
