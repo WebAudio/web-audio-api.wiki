@@ -84,52 +84,53 @@ Main thread JavaScript code:
 
 ```js
 class VUMeterNode extends AudioWorkletNode {
-  constructor(context, options) {
-    // force options appropriately for this node type (QUESTION: should there be speced defaults?)
+
+  constructor (context, options) {
+  
+    // Defaulting from AudioNodeOptions
     options.numberOfInputs = 1;
     options.numberOfOutputs = 0;
     options.channelCount = 1;
-    options.channelCountMode = 'max';
-
-    if (!options.hasOwnProperty('updateInterval')) {
-      options.updateInterval = 100;   // default the update interval of the meter
-    }
+    
+    options.updatingInterval = options.hasOwnProperty('updatingInterval') 
+    	? options.updatingInterval 
+      : 100;
 
     super(context, 'VUMeter', options);
 
-    // initialize mirrored state of the Processor
-    this._updateInterval = options.updateInterval
-    this._volume = 0;
+    // Mirrored states of AudioWorkletProcessor.
+    this.updatingInterval = options.updatingInterval;
+    this.volume = 0;
   }
 
-  // getter/setter pairs to read or mutate audio-side attributes
-
-  get updateInterval() {
-    return this._updateInterval;
+  get updatingInterval() {
+    return this.updatingInterval;
   }
 
-  set updateInterval(value) {
-    this._updateInterval = value;
-    this.postMessage({ updateInterval: value });
+  set updatingInterval (intervalValue) {
+    this.updatingInterval = intervalValue;
+    this.postMessage({ updatingInterval: intervalValue });
   }
 
-  // getter function for read-only values provided by audio-side
   get volume() {
-    return this._volume;
+    return this.volume;
   }
 
   draw () {
-    // draw the meter based on the volume value.
+    /** Draw the meter based on the volume value. **/
   }
 
   // handle updated values from audio side
-  onmessage(event) {
-    if (event.data.hasOwnProperty('volume')) {
-      this._volume = event.data.volume;
-    }
+  onmessage (event) {
+    if (event.data.hasOwnProperty('volume'))
+      this.volume = event.data.volume;
   }
 }
 
+var importAudioWorkletNode = window.audioWorklet.import('vumeter.js');
+```
+
+```js
 window.audioWorklet.import('vumeternode.js').then(function () {
   let context = new AudioContext();
   let micNode = ...;  // obtain microphone node from getUserMedia()
@@ -150,49 +151,51 @@ window.audioWorklet.import('vumeternode.js').then(function () {
 Audio thread JavaScript code: `vumeternode.js`
 
 ```js
+var VU_METER_SMOOTHING = 0.9;
+
 registerAudioWorkletProcessor('VUMeter', class extends AudioWorkletProcessor {
 
-  // NOTE: const is not available in ES6 yet.
-  const SMOOTHING = 0.9;
+  // Note: No AudioParam is declared.
 
   constructor (options) {
     super(options);
-    this._volume = 0;
-    this._lastSampleValue = 0;
-    this._nextUpdate = 0.1 * this.contextInfo.sampleRate;
-    this._updateInterval = 100;
-    this._updateFrames = 100;
+    
+    this.volume = 0;
+    this.updatingInterval = options.updatingInterval;
+    this.nextUpdateFrames = this.interval;
   }
-
-  set updateInterval(interval) {
-    this._updateFrames = Math.round(interval * this.contextInfo.sampleRate / 1000);
+  
+  get interval () {
+  	return this.updatingInterval / 1000 * this.contextInfo.sampleRate;
   }
 
   process (inputs, outputs, parameters) {
+    // Note that the input will be downmixed to mono.
     var buffer = inputs[0][0];
     var bufferLength = buffer.length;
     var sum = 0, x = 0, rms = 0;
 
-    // Do a root-mean-square on the samples: sum up the squares...
+    // Calculated the squared-sum.
     for (var i = 0; i < bufferLength; ++i) {
       x = buffer[i];
       sum += x * x;
     }
 
-    // ... then take the square root of the sum.
+    // Caluclate the RMS level and update the volume.
     rms =  Math.sqrt(sum / bufferLength);
+    this.volume = Math.max(rms, this.volume * VU_METER_SMOOTHING);
 
-    // Now smooth this out with the smoothing factor applied
-    // to the previous sample - take the max here because we
-    // want "fast attack, slow release."
-    this._volume = Math.max(rms, this._volume * SMOOTHING);
-    
-    // How long has it been since our last update?
-    this._nextUpdate -= bufferLength / this.contextInfo.sampleRate;
-    if (this._nextUpdate < 0) {
-      this._nextUpdate = this._updateFrames;
-      this.postMessage({ volume: this._volume });
+    // Update and sync the volume property with the main thread.
+    this.nextUpdateFrame -= bufferLength;
+    if (this.nextUpdateFrame < 0) {
+      this.nextUpdateFrame += this.interval;
+      this.postMessage({ volume: this.volume });
     }
+  }
+  
+  onmessage (event) {
+    if (event.data.hasOwnProperty('updatingInterval'))
+      this.updatingInterval = event.data.updatingInterval;
   }
 });
 ```
