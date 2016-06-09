@@ -21,7 +21,9 @@ interface AudioWorklet {
 
 ### AudioNodeOptions
 
-The dictionary `AudioNodeOptions` is for the initialization of new AudioNode constructors. 
+The dictionary `AudioNodeOptions` is for the initialization of new AudioWorkletNode constructors. It is also passed via structured cloning to help initialize the custom subclass of `AudioWorkletProcessor` registered for this node's `type` String.
+
+Entries in this dictionary whose names that correspond to `AudioParam`s defined by the custom AudioWorkletProcessor are used to automatically initialize the values of these parameters upon node creation.
 
 ```webidl
 dictionary AudioNodeOptions {
