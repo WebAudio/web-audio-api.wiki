@@ -127,7 +127,7 @@ dictionary AudioContextInfo {
 ```webidl
 [Constructor(AudioContextInfo info)]
 interface AudioWorkletProcessor {
-    readonly attribute sequence<AudioParamDescriptor> parameterDescriptors;
+    static readonly attribute sequence<AudioParamDescriptor> parameterDescriptors;
     readonly attribute AudioContextInfo contextInfo;
     void process (Float32Array[][] inputs, 
         Float32Array[][] outputs, 
@@ -155,7 +155,7 @@ interface AudioWorkletGlobalScope : WorkletGlobalScope {
 registerAudioWorkletProcessor('Foo', class extends AudioWorkletProcessor {
 
   // Per-class AudioParam definition.
-  get parameterDescriptors () {
+  static get parameterDescriptors () {
     return [{
       name: 'gain',
       defaultValue: 0.707
