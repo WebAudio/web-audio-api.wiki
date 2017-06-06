@@ -70,7 +70,7 @@ partial interface BaseAudioContext : EventTarget {
 
 ```js
 
-// Define the main thread behavior on AudiioWorkletNode.
+// Define the main thread behavior on AudioWorkletNode.
 class FooNode extends AudioWorkletNode {
   constructor (context, options) {
     super(context, 'foo', options);
