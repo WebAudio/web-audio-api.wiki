@@ -1,6 +1,7 @@
-# AudioWorklet Examples
+**NOTE: This content is not up-to-date. See [the current Editor's Draft](https://webaudio.github.io/web-audio-api/#AudioWorklet) for your reference.**
 
-_NOTE: These examples are currently being reworked to reflect WG discussion of 2 June 2016. They may not match the IDL page yet._
+
+# AudioWorklet Examples
 
 ### Bitcrusher
 
