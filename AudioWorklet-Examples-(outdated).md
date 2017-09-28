@@ -1,5 +1,6 @@
 **NOTE: This content is not up-to-date. See [the current Editor's Draft](https://webaudio.github.io/web-audio-api/#AudioWorklet) for your reference.**
 
+---
 
 # AudioWorklet Examples
 
