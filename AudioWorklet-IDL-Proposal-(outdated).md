@@ -1,3 +1,7 @@
+**NOTE: This content is not up-to-date. See [the current Editor's Draft](https://webaudio.github.io/web-audio-api/#AudioWorklet) for your reference.**
+
+---
+
 This is a work-in-progress proposal of `AudioWorklet`. The original issues are:
 * Importing scripts: https://github.com/WebAudio/web-audio-api/issues/776
 * Creating AudioWorkletNode: https://github.com/WebAudio/web-audio-api/issues/777
