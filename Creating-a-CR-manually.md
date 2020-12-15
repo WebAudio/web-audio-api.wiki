@@ -28,4 +28,6 @@ this:
 
 The zip file should now contain everything needed for the updated CR.
 
+As an example for the changes that might be needed, see [PR 2283](https://github.com/WebAudio/web-audio-api/pull/2283).
+
   
