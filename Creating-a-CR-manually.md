@@ -20,14 +20,21 @@ this:
    unexpected errors, please try to fix them.
 
 1. When compile.sh works do the following:
-   1. Create a zip file consisting of
-      - index.html
-      - style.css
-      - images directory
+   1. Use the `create-cr.sh script to create a zip file named `cr.zip`
+      or manually create a zip file consisting of
+      - `index.html`
+      - `implementation-report.html`
+      - `test-report.html`
+      - `style.css`
+      - `favicon.png`
+      - `images/*.png`
 
 
 The zip file should now contain everything needed for the updated CR.
 
 As an example for the changes that might be needed, see [PR 2283](https://github.com/WebAudio/web-audio-api/pull/2283).
+
+When the CR is published, make sure the branch has all of the changes. (Sometimes the publication date changes from the time the CR is done and when it gets published.)  Then create a tag for this branch: `git tag -a <tagname>`.  This creates an annotated tag which requires a tag message, creation date, tagger name and e-mail.  Feel free to also use `-s` or `-u` to add a GnuPG signature to the tag.
+
 
   
