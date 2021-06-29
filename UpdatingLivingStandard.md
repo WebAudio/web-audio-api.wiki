@@ -33,3 +33,6 @@ In some cases, a correction or addition will touch many parts of the spec that a
 In this case, we propose that each change gets its own amendment box.  The id is then `c<n>-<m>` or `a<n>-<m>`.  That is, we append a number `<m`> to the id, separated by a "-".  This allows us to keep track of all the related changes in the sources.  We still use a single link to the issue for the change.
 
 For an example, see [#2363](https://github.com/WebAudio/web-audio-api/pull/2363).
+
+## Broken Links
+Sometimes the spec needs to be updated because an old link no longer works.  If we follow the approach above and use `<del>` to remove the old link and text, bikeshed will still complain about the old link no longer existing.  Perhaps the best solution here is that we remove the link itself, but leave the link text in so we can see what changed between the old and new versions.  Of course, we don't get the link, but it wouldn't work anyway.
