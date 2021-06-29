@@ -31,3 +31,5 @@ An addition is similar:
 In some cases, a correction or addition will touch many parts of the spec that are far apart.  While it would be nice to have just one amendment box for all the changes, it becomes very hard to figure out what the reason for the change is if the box is very far.
 
 In this case, we propose that each change gets its own amendment box.  The id is then `c<n>-<m>` or `a<n>-<m>`.  That is, we append a number `<m`> to the id, separated by a "-".  This allows us to keep track of all the related changes in the sources.  We still use a single link to the issue for the change.
+
+For an example, see [#2363](https://github.com/WebAudio/web-audio-api/pull/2363).
