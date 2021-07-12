@@ -15,6 +15,7 @@ An example of a correction:
     <a href="https://github.com/WebAudio/web-audio-api/issues/2359">Issue 2359.</a>
   </span>
   Fix typo in code; semi-colon is incorrect.
+  <div 
 </div>
 ```
 
@@ -32,7 +33,20 @@ In some cases, a correction or addition will touch many parts of the spec that a
 
 In this case, we propose that each change gets its own amendment box.  The id is then `c<n>-<m>` or `a<n>-<m>`.  That is, we append a number `<m`> to the id, separated by a "-".  This allows us to keep track of all the related changes in the sources.  We still use a single link to the issue for the change.
 
-For an example, see [#2363](https://github.com/WebAudio/web-audio-api/pull/2363).
+For an example, see
+[#2363](https://github.com/WebAudio/web-audio-api/pull/2363).  In summary, though, do something like:
+```
+<div class="correction" id="c2361-7">
+  <span class="marker">Candidate Correction
+  <a href="https://github.com/WebAudio/web-audio-api/issues/2361">Issue 2361-7.</a>
+  </span>
+  Use new Web IDL buffer primitives
+  <div class="amendment-buttons">
+    Buttons here
+  </div>
+</div>
+```
+The "amendment-buttons" will get replaced with previous/next buttons to allow readers to navigate through related changes, as shown in the [preview for #2363](https://pr-preview.s3.amazonaws.com/rtoy/web-audio-api/pull/2363.html#c2361-1).
 
 ## Broken Links
 Sometimes the spec needs to be updated because an old link no longer works.  If we follow the approach above and use `<del>` to remove the old link and text, bikeshed will still complain about the old link no longer existing.  Perhaps the best solution here is that we remove the link itself, but leave the link text in so we can see what changed between the old and new versions.  Of course, we don't get the link, but it wouldn't work anyway.
