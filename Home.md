@@ -6,3 +6,6 @@ Important links:
 
 * [Using Bikeshed](https://github.com/WebAudio/web-audio-api/wiki/UsingBikeshed)
 * [Updating the WebAudio Living Standard](https://github.com/WebAudio/web-audio-api/wiki/UpdatingLivingStandard)
+
+Explainers:
+* [User-selectable render size](https://github.com/WebAudio/web-audio-api/blob/main/explainer/user-selectable-render-size.md)
